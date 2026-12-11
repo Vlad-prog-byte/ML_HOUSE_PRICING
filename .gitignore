@@ -1,0 +1,9 @@
+*/.venv
+.venv
+**/trans.csv
+**/.complete
+**/__pycache__
+**/data/*
+**/catboost_info
+*.log
+**/transform_csv.ipynb
