@@ -26,17 +26,17 @@ def write_submission(data: pd.DataFrame, info: str, file_name: str = 'search_cv.
     print(f'{info} wrote by path: {submission_path}')
 
 
-def write_history_losses(train_losses, val_losses, file_name: str = 'losses.png'):
+def write_history_losses(train_losses, val_losses, zoom_start: int = 4, file_name: str = 'losses.png'):
     result_dir = os.path.join(script_dir, 'result')
     os.makedirs(result_dir, exist_ok=True)
     plot_path = os.path.join(result_dir, file_name)
 
     epochs = range(1, len(train_losses) + 1)
-    zoom_start = 4 if len(epochs) > 4 else 0
+    zoom_start = zoom_start if len(epochs) > 4 else 0
     figure, (overview, detail) = plt.subplots(1, 2, figsize=(12, 4), layout='constrained')
 
-    overview.set(title='All epochs', xlabel='Epoch', ylabel='MSE of log(SalePrice)', yscale='log')
-    detail.set(title=f'From epoch {zoom_start + 1}', xlabel='Epoch', ylabel='MSE of log(SalePrice)')
+    overview.set(title='All epochs', xlabel='Epoch', ylabel='RMSE of log(SalePrice)', yscale='log')
+    detail.set(title=f'From epoch {zoom_start + 1}', xlabel='Epoch', ylabel='RMSE of log(SalePrice)')
     for losses, color, label in [
         (train_losses, 'green', 'Train loss'),
         (val_losses, 'orange', 'Validation loss'),

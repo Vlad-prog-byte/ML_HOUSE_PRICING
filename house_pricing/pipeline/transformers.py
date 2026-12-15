@@ -11,7 +11,7 @@ from sklearn.base import BaseEstimator,TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import PCA
 
-from ML_HW_2.house_pricing.pipeline.config import FeatureStep
+from config import FeatureStep
 
 # BldgType: объединить 2fmCon и  Duplex
 def preprocess_BldgType(data: pd.DataFrame) -> pd.DataFrame:

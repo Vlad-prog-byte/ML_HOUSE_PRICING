@@ -6,9 +6,9 @@ from sklearn.neighbors import KNeighborsRegressor
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor
 from catboost import CatBoostRegressor
-from ML_HW_2.house_pricing.pipeline.config import Model
+from config import Model
 from torch import nn
-from ML_HW_2.house_pricing.pipeline.dnn import PyTorchDNN
+from dnn import PyTorchDNN
 from xgboost import XGBRegressor
 
 def get_model(model: Model) -> Any:

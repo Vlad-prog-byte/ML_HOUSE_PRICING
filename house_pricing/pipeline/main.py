@@ -11,11 +11,11 @@ from sklearn.model_selection import KFold, GridSearchCV, RandomizedSearchCV
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.metrics import make_scorer
 
-import ML_HW_2.house_pricing.pipeline.transformers as transformers
-from ML_HW_2.house_pricing.pipeline.config import Config, Model, Search, CV, get_config, FeatureStep
-from ML_HW_2.house_pricing.pipeline.model import get_model
-from ML_HW_2.house_pricing.pipeline.common import read_train_test_df, write_submission, script_dir, write_history_losses
-from ML_HW_2.house_pricing.pipeline.hard_voting import HardVoting
+import transformers as transformers
+from config import Config, Model, Search, CV, get_config, FeatureStep
+from model import get_model
+from common import read_train_test_df, write_submission, script_dir, write_history_losses
+from stacking_regressor import create_stacking_regressor
 
 logging.basicConfig(
     filename="pipeline.log",
@@ -33,6 +33,7 @@ def make_k_fold(
     y: pd.DataFrame,
     model: Pipeline,
     model_name: str,
+    zoom_start: int | None = None,
     n_splits: int = 5,
     shuffle:bool = True,
     random_state: int = 42,
@@ -82,19 +83,26 @@ def make_k_fold(
     if model_name == 'dnn':
         val_losses_mean = get_mean_losses_by_fold(val_losses)
         train_losses_mean = get_mean_losses_by_fold(train_losses)
-        write_history_losses(train_losses_mean, val_losses_mean)
+        write_history_losses(train_losses_mean, val_losses_mean, zoom_start)
 
 def get_mean_losses_by_fold(fold_losses):
-    return np.mean(list(fold_losses.values()), axis=0)
+    return np.mean(np.sqrt(list(fold_losses.values())), axis=0)
 
-def create_pipeline(model_config: Model, numeric_columns: list[str], categorical_columns: list[str], feature_steps: list[FeatureStep]) -> Pipeline:
+def create_pipeline(model_config: Model, numeric_columns: list[str] | None, categorical_columns: list[str] | None, feature_steps: list[FeatureStep] | None) -> Pipeline:
     # ensembles
-    if model_config['name'] == 'hard_voting':
+    if model_config['name'] == 'StackingRegressor':
         models = []
         inherit_models_config = model_config['models']
-        for inherit_model_config in inherit_models_config:
-            models.append(create_pipeline(inherit_model_config))
-        return HardVoting(models)
+        for index, inherit_model_config in enumerate(inherit_models_config):
+            name = inherit_model_config['model']['name'] + f'_{index}'
+            pipeline = create_pipeline(
+                inherit_model_config['model'],
+                inherit_model_config['numeric_columns'],
+                inherit_model_config['categorical_columns'],
+                inherit_model_config['features_steps'],
+            )
+            models.append((name, pipeline))
+        return create_stacking_regressor(model_config['parameters'], models)
 
     preprocesses = transformers.get_preprocesses(
         model_config['name'],
@@ -166,13 +174,15 @@ def train_and_validate_model(config: Config, X: pd.DataFrame, y: pd.DataFrame, p
         print(f"Best CV log RMSE: {-search_cv.best_score_:.5f}")
         write_submission(data=df_metric.sort_values(by='rank_test_score'), info='Search cv', file_name=config['search'].get('file_name'))
     else:
-        make_k_fold(
-            X=X,
-            y=y,
-            model=pipeline,
-            model_name=config['model']['name'],
-            **config['cv']['parameters']
-        )
+        if config.get('cv') is not None:
+            make_k_fold(
+                X=X,
+                y=y,
+                model=pipeline,
+                model_name=config['model']['name'],
+                **config['cv']['parameters']
+            )
+
         fitted_model = pipeline.fit(X, y)
     return fitted_model
 
@@ -191,11 +201,12 @@ def main():
     df_train, df_test = read_train_test_df()
 
     # get pipeline
+
     pipeline = create_pipeline(
         config['model'],
-        config['numeric_columns'],
-        config['categorical_columns'],
-        config['features_steps'],
+        config.get('numeric_columns'),
+        config.get('categorical_columns'),
+        config.get('features_steps'),
     )
     y = df_train.SalePrice
     X = df_train.drop(columns=['SalePrice'])

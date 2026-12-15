@@ -5,7 +5,7 @@ import pandas as pd
 from torch.utils.data import DataLoader, TensorDataset
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.utils.validation import validate_data, check_is_fitted
-from sklearn.metrics import root_mean_squared_error
+
 
 from typing import Any
 
@@ -23,14 +23,16 @@ class PyTorchDNN(RegressorMixin, BaseEstimator):
     def __init__(self,
             seed: int,
             epochs: int,
+            batch_size: int,
             loss_fn: nn.MSELoss,
             optim_name: str,
             optim_params: dict[str, Any],
-            hidden_layers: list[dict[str, Any]]
+            hidden_layers: list[dict[str, Any]],
         ):
         super().__init__()
         self.seed = seed
         self.epochs = epochs
+        self.batch_size = batch_size
         self.optim_name = optim_name
         self.optim_params = optim_params
         self.loss_fn = loss_fn
@@ -46,7 +48,7 @@ class PyTorchDNN(RegressorMixin, BaseEstimator):
         if hidden_layer['activation_name'] == 'LeakyReLU':
             return nn.LeakyReLU(**hidden_layer.get("activation_params", {}))
         if hidden_layer['activation_name'] == 'Tanh':
-            return nn.Tanh(**hidden_layer.get("activation_params", {}))
+            return nn.Tanh()
         if hidden_layer['activation_name'] == 'Softmax':
             return nn.Softmax(**hidden_layer.get("activation_params", {}))
         raise Exception('Unknown function activation')
@@ -87,7 +89,7 @@ class PyTorchDNN(RegressorMixin, BaseEstimator):
         train_loader = DataLoader(
             dataset=TensorDataset(X_train_dnn, y_train_dnn),
             shuffle=True,
-            batch_size=70,
+            batch_size=self.batch_size,
             generator=generator
         )
 
@@ -96,17 +98,20 @@ class PyTorchDNN(RegressorMixin, BaseEstimator):
         self.model_.train()
         for _ in range(self.epochs):
             losses_for_epoch = 0
+            samples_for_epoch = 0
             for batch_data, batch_targets in train_loader:
                 #compute prediction
                 y_pred = self.model_(batch_data).flatten()
                 #compute loss
                 loss = self.loss_fn(y_pred, batch_targets.float())
-                losses_for_epoch += loss.item()
+                batch_size = len(batch_data)
+                losses_for_epoch += loss.item() * batch_size
+                samples_for_epoch += batch_size
                 #update parameters
                 loss.backward()
                 self.optim_.step()
                 self.optim_.zero_grad()
-            self.train_losses.append(losses_for_epoch / len(train_loader))
+            self.train_losses.append(losses_for_epoch / samples_for_epoch)
             if validation_data is not None:
                 with torch.no_grad():
                     X_val = torch.as_tensor(X_val, dtype=torch.float32)
