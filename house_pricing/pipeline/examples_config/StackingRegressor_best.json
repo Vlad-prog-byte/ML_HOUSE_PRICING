@@ -3,7 +3,7 @@
         "name": "StackingRegressor",
         "parameters": {
             "fit_intercept": true,
-            "alpha": "80"
+            "alpha": 80.0
         },
         "models": [
             {

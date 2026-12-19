@@ -2,7 +2,8 @@
     "model": {
         "name": "StackingRegressor",
         "parameters": {
-            "fit_intercept": true
+            "fit_intercept": true,
+            "alpha": 80.0
         },
         "models": [
             {
@@ -581,21 +582,5 @@
                 ]
             }
         ]
-    },
-    "cv": {
-        "name": "KFold",
-        "parameters": {
-            "n_splits": 3,
-            "random_state": 42,
-            "shuffle": true
-        }
-    },
-    "search": {
-        "name": "GridSearchCV",
-        "verbose": 2,
-        "file_name": "stacking_search.csv",
-        "params_grid": {
-            "final_estimator__ridge__alpha": [90, 80, 70, 50]
-        }
     }
 }

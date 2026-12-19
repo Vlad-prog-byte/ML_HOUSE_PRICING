@@ -56,12 +56,12 @@
             "columns": [
                 {
                     "column_target": "MasVnrArea",
-                    "columns": ["GrLivArea","GarageArea","GarageCars","TotalBsmtSF","1stFlrSF","BsmtFinSF1","Fireplaces"],
+                    "columns_to_matrix": ["GrLivArea","GarageArea","GarageCars","TotalBsmtSF","1stFlrSF","BsmtFinSF1","Fireplaces"],
                     "n_neighbors": 5
                 },
                 {
                     "column_target": "LotFrontage",
-                    "columns": ["1stFlrSF","LotArea", "GrLivArea", "TotalBsmtSF", "Fireplaces", "GarageArea", "GarageCars"],
+                    "columns_to_matrix": ["1stFlrSF","LotArea", "GrLivArea", "TotalBsmtSF", "Fireplaces", "GarageArea", "GarageCars"],
                     "n_neighbors": 5
                 }
             ]

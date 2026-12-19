@@ -335,10 +335,150 @@
 
 
 ## Вывод
-Возьмем 
+Возьмем
 |   param_regressor__RandomForestRegressor__max_depth |   param_regressor__RandomForestRegressor__max_leaf_nodes |   param_regressor__RandomForestRegressor__min_samples_leaf |   param_regressor__RandomForestRegressor__min_samples_split |   param_regressor__RandomForestRegressor__n_estimators |   mean_test_score |   std_test_score |   rank_test_score |
 |----------------------------------------------------:|---------------------------------------------------------:|-----------------------------------------------------------:|------------------------------------------------------------:|-------------------------------------------------------:|------------------:|-----------------:|------------------:|
 |                                                  15 |                                                       30 |                                                         10 |                                                          11 |                                                    150 |         -0.160383 |        0.0138917 |                 1 |
+
+
+```json
+{
+    "model": {
+        "name": "RandomForestRegressor",
+        "parameters": {
+            "random_state": 42,
+            "criterion": "poisson",
+            "max_depth": 15,
+            "n_estimators": 150,
+            "max_leaf_nodes": 30,
+            "min_samples_split": 11,
+            "min_samples_leaf": 10
+
+        }
+    },
+    "features_steps": [
+        {
+            "name": "SimpleFiller",
+            "columns": [
+                {"column_name":"MSZoning", "strategy":"most_frequent"},
+                {"column_name":"Exterior1st", "strategy":"most_frequent"},
+                {"column_name":"Exterior2nd", "strategy":"most_frequent"},
+                {"column_name":"BsmtFinSF1", "strategy":"median"},
+                {"column_name":"BsmtFinSF2", "strategy":"median"},
+                {"column_name":"BsmtUnfSF", "strategy":"median"},
+                {"column_name":"TotalBsmtSF", "strategy":"median"},
+                {"column_name":"BsmtFullBath", "strategy":"median"},
+                {"column_name":"BsmtHalfBath", "strategy":"median"},
+                {"column_name":"KitchenQual", "strategy":"most_frequent"},
+                {"column_name":"Functional", "strategy":"most_frequent"},
+                {"column_name":"GarageArea", "strategy":"median"},
+                {"column_name":"GarageQual", "strategy":"most_frequent"},
+                {"column_name":"GarageCond", "strategy":"most_frequent"},
+                {"column_name":"SaleType", "strategy":"most_frequent"},
+                {"column_name":"Electrical", "strategy":"most_frequent"}
+            ]
+        },
+        {"name": "BldgTypeTransformer"},
+        {"name": "FoundationTransformer"},
+        {"name": "GarageTypeTransformer"},
+        {"name": "ExterCondTransformer"},
+        {"name": "HeatingQCTransformer"},
+        {"name": "ExterQualTransformer"},
+        {"name": "KitchenQualTransformer"},
+        {"name": "ElectricalTransformer"},
+        {"name": "FunctionalTransformer"},
+        {"name": "SaleTypeTransformer"},
+        {"name": "SaleConditionTransformer"},
+        {
+            "name": "FillNANTransformers",
+            "columns": [
+                {
+                    "columns": [
+                        "MasVnrType",
+                        "BsmtCond",
+                        "BsmtExposure",
+                        "BsmtFinType1",
+                        "BsmtFinType2",
+                        "FireplaceQu",
+                        "GarageType",
+                        "PoolQC",
+                        "Fence"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "KNNFiller",
+            "columns": [
+                {
+                    "column_target": "MasVnrArea",
+                    "columns_to_matrix": [
+                        "LotFrontage", "LotArea", "BsmtFinSF1",
+                        "BsmtFinSF2", "BsmtUnfSF", "TotalBsmtSF", "1stFlrSF",
+                        "2ndFlrSF", "LowQualFinSF", "GrLivArea", "Fireplaces",
+                        "GarageCars", "GarageArea", "WoodDeckSF", "OpenPorchSF",
+                        "EnclosedPorch", "3SsnPorch", "ScreenPorch", "PoolArea",
+                        "MiscVal"
+                    ]
+                },
+                {
+                    "column_target": "LotFrontage",
+                    "columns_to_matrix": [
+                        "LotArea", "MasVnrArea", "BsmtFinSF1",
+                        "BsmtFinSF2", "BsmtUnfSF", "TotalBsmtSF", "1stFlrSF",
+                        "2ndFlrSF", "LowQualFinSF", "GrLivArea", "Fireplaces",
+                        "GarageCars", "GarageArea", "WoodDeckSF", "OpenPorchSF",
+                        "EnclosedPorch", "3SsnPorch", "ScreenPorch", "PoolArea",
+                        "MiscVal"
+                    ]
+                },
+                {
+                    "column_target": "GarageYrBlt",
+                    "columns_to_matrix": [
+                        "LotFrontage", "LotArea", "MasVnrArea", "BsmtFinSF1",
+                        "BsmtFinSF2", "BsmtUnfSF", "TotalBsmtSF", "1stFlrSF",
+                        "2ndFlrSF", "LowQualFinSF", "GrLivArea", "Fireplaces",
+                        "GarageCars", "GarageArea", "WoodDeckSF", "OpenPorchSF",
+                        "EnclosedPorch", "3SsnPorch", "ScreenPorch", "PoolArea",
+                        "MiscVal"
+                    ],
+                    "round_value": 0
+                }
+            ]
+        },
+        { "name": "NewFieldsTransformer"}
+
+    ],
+    "numeric_columns": [
+        "LotFrontage", "LotArea", "OverallQual", "OverallCond",
+        "YearRemodAdd", "MasVnrArea", "ExterQual", "ExterCond",
+        "BsmtFinSF1", "BsmtUnfSF", "TotalBsmtSF",
+        "HeatingQC", "1stFlrSF", "GrLivArea", "KitchenQual",
+        "TotRmsAbvGrd", "Fireplaces", "GarageYrBlt", "GarageArea",
+        "WoodDeckSF", "OpenPorchSF", "AgeHouse", "AgeFromRemodel",
+        "TotalBath", "PoolArea"
+    ],
+    "categorical_columns": [
+        "MSZoning", "LotShape", "LandContour", "LotConfig", "LandSlope",
+        "BldgType", "HouseStyle", "RoofStyle", "Exterior1st", "Exterior2nd",
+        "MasVnrType", "Foundation", "BsmtQual", "BsmtExposure",
+        "BsmtFinType1", "Heating", "CentralAir",
+        "Electrical", "FireplaceQu", "GarageType", "PoolQC",
+        "GarageFinish", "SaleType", "SaleCondition", "MSSubClass", "HaveGarage", "HaveBasement"
+    ],
+    "cv": {
+        "name": "KFold",
+        "parameters": {
+            "n_splits": 5,
+            "random_state": 42,
+            "shuffle": true
+        }
+    }
+}
+```
+
+
+* KFold
 
 ```
 +-----------+-----------+-----------+-----------+-----------+--------------+
@@ -348,4 +488,4 @@
 +-----------+-----------+-----------+-----------+-----------+--------------+
 ```
 
-Kaggle 0.16370
+* Kaggle 0.16370
